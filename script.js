@@ -155,20 +155,46 @@ class Tree {
         return;
     };
 
-    height(value, node = this.root, result = 0) {
+    height(value, node = this.root) {
         if (!node) {return};
-        if (value === node.value) {
-            return 0;
+        while(node.value !== value) {
+            node = value < node.value ? node.left : node.right;
+            if (!node) {return undefined};
         };
+        return this.heightHelper(node);
+    };
 
-        if (value < node.value) {
-            node = node.left
-        }else {
-            node = node.right;
+    heightHelper(node) {
+        if (!node) {
+            return -1;
         }
-        result += this.height(value, node, result + 1);
 
+        return Math.max(this.heightHelper(node.left), this.heightHelper(node.right)) + 1;
+    };
+
+    depth(value, node = this.root) {
+        if (!node) {return};
+        let result = 0;
+        while (node.value !== value) {
+            node = value < node.value ? node.left : node.right;
+            if (!node) {return};
+            result++;
+        };
         return result;
+    }
+
+    isBalanced(node = this.root) {
+        if (!node) {return 0};
+        if (!node.left && !node.right) {return 0}
+        let leftHeight = this.height(node.value, node.left);
+        let rightHeight = this.height(node.value, node.right);
+        let difference = leftHeight - rightHeight;
+        if (difference <= 1 && difference >= -1) {
+            return true;
+        }else {
+            return false;
+        }
+        
     }
 
 
@@ -208,5 +234,5 @@ function double(num) {
 }
 
 const tree = new Tree([1, 2, 3,4,5,6,7,8,9,10]);
-console.log(tree.height(10))
+console.log(tree.isBalanced())
 prettyPrint(tree.root)
