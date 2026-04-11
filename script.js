@@ -85,7 +85,7 @@ class Tree {
         while(que.length > 0) {
             let node = que[0];
             que.shift();
-            node.value = callback(node.value);
+            callback(node.value);
             if (node.left) {que.push(node.left)};
             if (node.right) {que.push(node.right)};
         }
@@ -184,17 +184,46 @@ class Tree {
     }
 
     isBalanced(node = this.root) {
-        if (!node) {return 0};
-        if (!node.left && !node.right) {return 0}
-        let leftHeight = this.height(node.value, node.left);
-        let rightHeight = this.height(node.value, node.right);
+        if (!node) {return true};
+        if (!node.left && !node.right) {return true}
+
+        let leftHeight = this.heightHelper(node.left);
+        let rightHeight = this.heightHelper(node.right);
+        let difference = leftHeight - rightHeight;
+        
+        let leftResult = this.isBalanced(node.left);
+        let rightResult = this.isBalanced(node.right);
+
+        return (difference <= 1 && difference >= -1) && leftResult && rightResult;
+    }
+
+    isBalancedHelper(node) {
+        if (!node) {return};
+        let leftHeight = this.heightHelper(node.left);
+        let rightHeight = this.heightHelper(node.right);
         let difference = leftHeight - rightHeight;
         if (difference <= 1 && difference >= -1) {
+            console.log("this is balanced");
             return true;
         }else {
             return false;
         }
-        
+    }
+
+    rebalance(node = this.root) {
+        if (this.isBalanced(node)) {
+            return;
+        }
+        if (!node) {return};
+        let resultArr = [];
+        this.levelOrderForEach(nodeVal => resultArr.push(nodeVal));
+
+        this.array = resultArr;
+        this.root = this.#buildTree(this.array);
+    }
+
+    rebalanceHelper(value, result) {
+        result.push(value);
     }
 
 
@@ -234,5 +263,17 @@ function double(num) {
 }
 
 const tree = new Tree([1, 2, 3,4,5,6,7,8,9,10]);
-console.log(tree.isBalanced())
+tree.insert(4.5)
+tree.insert(4.6)
+tree.insert(4.9)
+tree.insert(4.7)
+tree.insert(4)
+tree.insert(12)
+tree.rebalance();
+console.log(tree.isBalancedHelper(tree.root));
+tree.levelOrderForEach(node => console.log(node, "Level Order"))
+tree.preOrderForEach(val => console.log(val, "Pre Order"));
+tree.postOrderForEach(val => console.log(val, "post Order"));
+tree.inOrderForEach(val => console.log(val, "in Order"));
+
 prettyPrint(tree.root)
